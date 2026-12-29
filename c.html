@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>¿Bailas conmigo?</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💌</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="estilo.css">
+  <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js" } }
+  </script>
+</head>
+<body>
+  <div id="cielo" aria-hidden="true">
+    <div class="sol"></div>
+    <div class="montes"></div>
+    <div class="reflejo"></div>
+    <canvas id="fuegos"></canvas>
+  </div>
+  <canvas id="escena" aria-label="Una pareja de muñecos bailando bachata"></canvas>
+
+  <div id="carta">
+    <div id="sobre-zona">
+      <p class="pista" id="para">Tienes una carta</p>
+      <button id="sobre" type="button" aria-label="Abrir la carta">
+        <span class="solapa"></span>
+        <span class="sello">♥</span>
+      </button>
+      <p class="pista">Tócala para abrirla</p>
+    </div>
+
+    <div id="papel" hidden>
+      <p class="saludo" id="saludo"></p>
+      <p class="mensaje" id="mensaje"></p>
+      <h1>¿Bailas conmigo?</h1>
+      <p class="firma" id="firma"></p>
+      <div class="botones">
+        <button id="si" type="button">¡Sí! 💃</button>
+        <button id="no" type="button">No</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="amor" hidden>
+    <p id="teamo"></p>
+    <p id="frase" aria-live="polite"></p>
+  </div>
+
+  <div id="tele" hidden><div id="reproductor"></div></div>
+  <p id="aviso" role="status" hidden></p>
+
+  <div id="controles" hidden>
+    <button id="pausa" type="button">⏸ Pausa</button>
+    <button id="repetir" type="button">💌 Ver la carta</button>
+  </div>
+
+  <script type="module" src="js/escena.js"></script>
+</body>
+</html>

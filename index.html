@@ -3,53 +3,60 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>¿Bailas conmigo?</title>
+  <title>Crea tu carta bailable</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💌</text></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="estilo.css">
-  <script type="importmap">
-    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js" } }
-  </script>
 </head>
-<body>
+<body class="inicio">
   <div id="cielo" aria-hidden="true">
     <div class="sol"></div>
     <div class="montes"></div>
     <div class="reflejo"></div>
     <canvas id="fuegos"></canvas>
   </div>
-  <canvas id="escena" aria-label="Una pareja de muñecos bailando bachata"></canvas>
 
-  <div id="carta">
-    <div id="sobre-zona">
-      <p class="pista" id="para">Tienes una carta</p>
-      <button id="sobre" type="button" aria-label="Abrir la carta">
-        <span class="solapa"></span>
-        <span class="sello">♥</span>
-      </button>
-      <p class="pista">Tócala para abrirla</p>
-    </div>
+  <main>
+    <form id="formulario" class="tarjeta">
+      <h1>Crea tu carta</h1>
+      <p>Llena los datos y comparte el enlace 💌</p>
 
-    <div id="papel" hidden>
-      <h1>¿Bailas conmigo?</h1>
-      <p class="firma" id="firma"></p>
-      <div class="botones">
-        <button id="si" type="button">¡Sí! 💃</button>
-        <button id="no" type="button">No</button>
+      <label>¿Para quién es?
+        <input name="para" required maxlength="40" placeholder="Ana" autocomplete="off">
+      </label>
+      <label>¿De parte de quién? <small>(opcional)</small>
+        <input name="de" maxlength="40" placeholder="Tu nombre" autocomplete="off">
+      </label>
+      <label>Canción de YouTube <small>(opcional)</small>
+        <input name="yt" inputmode="url" placeholder="https://youtu.be/..." autocomplete="off">
+      </label>
+      <div class="tiempos">
+        <label>Empieza en
+          <input name="inicio" placeholder="0:38" autocomplete="off">
+        </label>
+        <label>Termina en
+          <input name="fin" placeholder="1:04" autocomplete="off">
+        </label>
       </div>
-    </div>
-  </div>
+      <p class="ayuda">Minuto:segundo. Si no pones canción, suena la de la casa.</p>
 
-  <div id="tele" hidden><div id="reproductor"></div></div>
-  <p id="aviso" role="status" hidden></p>
+      <p id="error" role="alert" hidden></p>
+      <button type="submit">Crear mi carta ✨</button>
 
-  <div id="controles" hidden>
-    <button id="ritmo" type="button" hidden>👆 Toca al ritmo</button>
-    <button id="pausa" type="button">⏸ Pausa</button>
-    <button id="repetir" type="button">💌 Ver la carta</button>
-  </div>
+      <div id="listo" hidden>
+        <label>Tu enlace
+          <input id="enlace" readonly>
+        </label>
+        <div class="botones">
+          <button id="copiar" type="button">📋 Copiar</button>
+          <a id="ver" class="boton">👀 Ver carta</a>
+        </div>
+        <p class="ayuda" id="local" hidden>Ojo: este enlace solo funciona en tu computadora. Para enviarlo, primero hay que publicar la página.</p>
+      </div>
+    </form>
+  </main>
 
-  <script type="module" src="js/escena.js"></script>
+  <script type="module" src="js/inicio.js"></script>
 </body>
 </html>

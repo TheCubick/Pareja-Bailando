@@ -1,33 +1,28 @@
 import { crearVideo, idDeYouTube } from './youtube.js';
+import { leer } from './enlace.js';
 
 // ---------- Tu canción ----------
 // Pega aquí el enlace de YouTube:
 const YOUTUBE = 'https://youtu.be/WetZF8W51o0?si=HdHsXN7ElnieGOFb';           // ejemplo: 'https://youtu.be/XXXXXXXXXXX'
-// ...o copia un mp3 en la carpeta y escribe su nombre:
-const ARCHIVO = '';           // ejemplo: 'cancion.mp3'
 // Qué parte de la canción suena, como 'minuto:segundo'. Vacío = desde el principio / hasta el final.
-const INICIO = '';            // ejemplo: '1:05'
-const FIN = '';               // ejemplo: '2:30'
-// Ritmo de tu canción. Para calcularlo, abre la página con ?ajustar=1
+const INICIO = '0:38';            // ejemplo: '1:05'
+const FIN = '1:04';               // ejemplo: '2:30'
+// Ritmo de la canción: con esto se mueve la pareja.
 const BPM = 128;              // pulsos por minuto
 const DESFASE = 0;            // segundos hasta el primer pulso
 // --------------------------------
 
-const q = new URLSearchParams(location.search);
-const numero = (nombre, normal) => {
-  const v = parseFloat(q.get(nombre));
-  return Number.isFinite(v) ? v : normal;
-};
-let bpm = Math.min(Math.max(numero('bpm', BPM), 60), 220);
-let desfase = numero('desfase', DESFASE);
-const videoId = idDeYouTube(q.get('yt') ?? YOUTUBE);
+const datos = leer(location.hash);
+const videoId = idDeYouTube(datos.yt || YOUTUBE);
 // '1:05' o '65' -> 65 segundos
 const aSegundos = (texto) => {
   const total = texto.split(':').reduce((suma, parte) => suma * 60 + Number(parte), 0);
   return total > 0 ? total : 0;
 };
-const inicioTema = aSegundos(q.get('inicio') ?? INICIO);
-let finTema = aSegundos(q.get('fin') ?? FIN);
+// Si el enlace trae otra canción, los tiempos de arriba no le corresponden.
+const otra = Boolean(datos.yt);
+const inicioTema = aSegundos(otra ? datos.inicio : INICIO);
+let finTema = aSegundos(otra ? datos.fin : FIN);
 if (finTema <= inicioTema) finTema = 0;
 
 const PULSO = 60 / 126;       // ritmo de la bachata de respaldo
@@ -41,7 +36,7 @@ const ACORDES = [
 ];
 const ARPEGIO = [0, 2, 1, 2, 3, 2, 1, 2]; // corcheas de un compás
 
-let ctx, salida, ruido, audio, reloj;
+let ctx, salida, ruido, reloj;
 let siguiente = 0; // próxima corchea a programar
 let inicio = 0;
 
@@ -115,15 +110,6 @@ async function tocarSinte() {
   reloj = setInterval(programar, 50);
 }
 
-function crearAudio() {
-  const a = new Audio(ARCHIVO);
-  const repetir = () => { a.currentTime = inicioTema; a.play(); };
-  a.currentTime = inicioTema;
-  a.addEventListener('ended', repetir);
-  a.addEventListener('timeupdate', () => { if (finTema && a.currentTime >= finTema) repetir(); });
-  return a;
-}
-
 // ---------- Controles ----------
 let video = null;
 let pedida = false;           // ya dijeron que sí
@@ -156,18 +142,12 @@ export function conectar(nuevos, elemento) {
 export async function tocar() {
   pedida = true;
   if (video) return video.tocar();
-  if (ARCHIVO && !videoId) {
-    audio ??= crearAudio();
-    await audio.play();
-  } else {
-    await tocarSinte();
-  }
+  await tocarSinte();
   avisos.sonando(true);
 }
 
 export function pausar() {
   video?.pausar();
-  if (audio) audio.pause();
   if (ctx) { clearInterval(reloj); ctx.suspend(); }
   avisos.sonando(false);
 }
@@ -179,35 +159,12 @@ export function detener() {
   pausar();
 }
 
-const segundos = () => (video ? video.tiempo() : audio?.currentTime ?? null);
+const segundos = () => (video?.tiempo() ?? null);
 
 // Pulsos de la música: es lo que mueve a la pareja.
 export function pulsoActual() {
   const t = segundos();
   if (t === null) return ctx ? Math.max(0, (ctx.currentTime - inicio) / PULSO) : 0;
-  const p = (t - desfase) / (60 / bpm);
+  const p = (t - DESFASE) / (60 / Math.min(Math.max(BPM, 60), 220));
   return p < 0 ? ((p % 32) + 32) % 32 : p; // 32 = frase completa con vuelta
-}
-
-// ---------- Marcar el ritmo (?ajustar=1) ----------
-let toques = [];
-
-export function marcar() {
-  const t = segundos();
-  if (t === null) return 'El ritmo se marca con tu canción puesta';
-  if (toques.length && (t - toques.at(-1) > 2 || t <= toques.at(-1))) toques = [];
-  toques.push(t);
-  if (toques.length < 8) return `Sigue tocando… ${toques.length}/8`;
-
-  // Recta de mínimos cuadrados: tiempo = primero + n * periodo
-  const n = toques.length;
-  const mx = (n - 1) / 2;
-  const my = toques.reduce((a, b) => a + b, 0) / n;
-  let arriba = 0, abajo = 0;
-  toques.forEach((y, x) => { arriba += (x - mx) * (y - my); abajo += (x - mx) ** 2; });
-  const periodo = arriba / abajo;
-  bpm = Math.round(600 / periodo) / 10;
-  const frase = 8 * (60 / bpm);
-  desfase = Math.round(((((my - mx * periodo) % frase) + frase) % frase) * 100) / 100;
-  return `Agrega al enlace: &bpm=${bpm}&desfase=${desfase}`;
 }

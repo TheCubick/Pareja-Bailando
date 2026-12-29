@@ -91,11 +91,15 @@ function crearMuneco(grupo, o) {
     cola.rotation.x = 0.25;
     malla(cabeza, new THREE.SphereGeometry(0.035, 12, 10), mat(0xff3d6e)).position.set(0.14, 0.07, 0.02);
 
-    const perfil = [[0.31, -0.46], [0.265, -0.36], [0.205, -0.18], [0.14, -0.03], [0.09, 0.08]]
+    const perfil = [[0.31, -0.46], [0.265, -0.36], [0.205, -0.18], [0.14, -0.03], [0.065, 0.08]]
       .map(([r, y]) => new THREE.Vector2(r, y));
     const material = mat(o.abajo, 0.5);
     material.side = THREE.DoubleSide;
     falda = malla(grupo, new THREE.LatheGeometry(perfil, 40), material);
+    // Tapa de la cintura: sin ella se ve el hueco cuando el vestido vuela.
+    const tapa = malla(falda, new THREE.CircleGeometry(0.138, 40), material);
+    tapa.rotation.x = -Math.PI / 2;
+    tapa.position.y = -0.028;
   }
 
   return { piernas, brazos, cintura, torso, hombros, cuello, cabeza, melena, falda };

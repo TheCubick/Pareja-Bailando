@@ -1,7 +1,9 @@
 import * as THREE from 'three';
 import { crearPareja } from './pareja.js';
 import { animarCielo, celebrar } from './cielo.js';
-import { conectar, tocar, pausar, detener, pulsoActual, marcar, usaVideo } from './musica.js';
+import { leer } from './enlace.js';
+import { MENSAJE_CARTA, FRASES } from './personaliza.js';
+import { conectar, tocar, pausar, detener, pulsoActual, usaVideo } from './musica.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -117,12 +119,26 @@ renderer.setAnimationLoop((ms) => {
 });
 
 // ---------- Carta ----------
-// Personaliza con la dirección: ?para=Ana&de=Luis
-const q = new URLSearchParams(location.search);
-const para = q.get('para')?.slice(0, 40);
-const de = q.get('de')?.slice(0, 40);
-if (para) $('para').textContent = `${para}, tienes una carta`;
-if (de) $('firma').textContent = `Con cariño, ${de}`;
+// Los nombres llegan en el enlace que arma el formulario (ver enlace.js).
+const datos = leer(location.hash);
+const para = datos.para || 'mi amor';
+const de = datos.de;
+const conMayuscula = para.charAt(0).toUpperCase() + para.slice(1);
+$('para').textContent = `${conMayuscula}, tienes una carta`;
+$('saludo').textContent = `${conMayuscula}:`;
+$('mensaje').textContent = MENSAJE_CARTA;
+$('firma').textContent = de ? `Con todo mi amor, ${de} 💕` : 'Con todo mi amor 💕';
+$('teamo').textContent = `Te amo, ${para} ❤`;
+
+// Frases románticas mientras bailan
+let numFrase = 0;
+$('frase').textContent = FRASES[0];
+setInterval(() => {
+  if (!bailando) return;
+  numFrase = (numFrase + 1) % FRASES.length;
+  $('frase').textContent = FRASES[numFrase];
+  $('frase').animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], 900);
+}, 5000);
 
 $('sobre').addEventListener('click', () => {
   $('sobre').classList.add('abierto');
@@ -165,8 +181,8 @@ conectar({
 async function empezar() {
   $('carta').classList.add('fuera');
   $('controles').hidden = false;
+  $('amor').hidden = false;
   $('pausa').textContent = '▶ Seguir';
-  $('ritmo').hidden = !q.has('ajustar');
   try {
     await tocar();
   } catch (error) {
@@ -183,11 +199,9 @@ $('pausa').addEventListener('click', () => {
   }
 });
 
-$('ritmo').addEventListener('click', () => { $('aviso').textContent = marcar(); $('aviso').hidden = false; });
-
 $('repetir').addEventListener('click', () => {
   detener();
-  $('aviso').hidden = $('ritmo').hidden = true;
+  $('aviso').hidden = true;
   intentos = 0;
   $('no').textContent = 'No';
   $('no').style.transform = $('si').style.transform = '';
@@ -195,5 +209,6 @@ $('repetir').addEventListener('click', () => {
   $('sobre-zona').hidden = false;
   $('papel').hidden = true;
   $('controles').hidden = true;
+  $('amor').hidden = true;
   $('carta').classList.remove('fuera');
 });
